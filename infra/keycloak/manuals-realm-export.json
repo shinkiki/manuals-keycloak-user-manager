@@ -79,31 +79,6 @@
       "attributes": {
         "access.token.lifespan": "300"
       }
-    },
-    {
-      "clientId": "account-console",
-      "name": "${client_account-console}",
-      "publicClient": true,
-      "protocol": "openid-connect",
-      "rootUrl": "${authBaseUrl}",
-      "baseUrl": "/realms/manuals/account/",
-      "redirectUris": [
-        "/realms/manuals/account/*"
-      ],
-      "webOrigins": [
-        "http://localhost:4173",
-        "http://localhost:8080",
-        "http://localhost:4174",
-        "http://localhost"
-      ],
-      "standardFlowEnabled": true,
-      "implicitFlowEnabled": false,
-      "directAccessGrantsEnabled": false,
-      "serviceAccountsEnabled": false,
-      "attributes": {
-        "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "+"
-      }
     }
   ],
   "users": [
