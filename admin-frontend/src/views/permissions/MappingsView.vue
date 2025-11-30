@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue';
+import { ref, onMounted, computed, watch } from 'vue';
 import { useConfirm } from 'primevue/useconfirm';
 import { useToast } from 'primevue/usetoast';
 
@@ -15,22 +15,24 @@ import Checkbox from 'primevue/checkbox';
 import ConfirmDialog from 'primevue/confirmdialog';
 import Toast from 'primevue/toast';
 
-import type { RolePermission, ResourceDefinition, Action, RoleSummary, RolePermissionUpdateRequest } from '@/types/rbac';
+import type { RolePermission, ResourceDefinition, Action, RolePermissionUpdateRequest } from '@/types/rbac';
 import {
   fetchAllRolePermissions,
   fetchResources,
-  fetchRoles,
   updateRolePermissions,
   deleteRolePermissions,
 } from '@/services/permissions';
+import { fetchRoles as fetchRealmRoles, type Role } from '@/services/realm';
+import { useRealmStore } from '@/stores/realm';
 
+const realmStore = useRealmStore();
 const confirm = useConfirm();
 const toast = useToast();
 
 const loading = ref(true);
 const mappings = ref<RolePermission[]>([]);
 const resources = ref<ResourceDefinition[]>([]);
-const roles = ref<RoleSummary[]>([]);
+const roles = ref<Role[]>([]);
 
 // Dialog state
 const dialogVisible = ref(false);
@@ -78,11 +80,20 @@ const availableRoles = computed(() => {
 const loadData = async () => {
   loading.value = true;
   try {
-    const [mappingsData, resourcesData, rolesData] = await Promise.all([
+    // 렐름이 선택되지 않았으면 역할 목록을 빈 배열로 설정
+    const realmName = realmStore.selectedRealm;
+    
+    const [mappingsData, resourcesData] = await Promise.all([
       fetchAllRolePermissions(),
       fetchResources(),
-      fetchRoles(),
     ]);
+    
+    // 렐름이 선택된 경우에만 역할 목록 조회
+    let rolesData: Role[] = [];
+    if (realmName) {
+      rolesData = await fetchRealmRoles(realmName);
+    }
+    
     mappings.value = mappingsData;
     resources.value = resourcesData;
     roles.value = rolesData;
@@ -93,6 +104,11 @@ const loadData = async () => {
     loading.value = false;
   }
 };
+
+// 렐름이 변경되면 데이터 다시 로드
+watch(() => realmStore.selectedRealm, () => {
+  loadData();
+});
 
 const openAddDialog = () => {
   dialogMode.value = 'add';
