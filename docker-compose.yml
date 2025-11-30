@@ -76,6 +76,7 @@ services:
       KC_HTTP_ENABLED: "true"
     volumes:
       - ./infra/keycloak/manuals-realm-export.json:/opt/keycloak/data/import/manuals-realm-export.json:ro
+      - ./infra/keycloak/themes/manuals-theme:/opt/keycloak/themes/manuals-theme:ro
     depends_on:
       keycloak-db:
         condition: service_healthy

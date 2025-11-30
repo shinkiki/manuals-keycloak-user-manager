@@ -1,0 +1,527 @@
+/* Manuals Framework - Keycloak Login Theme */
+/* Dark theme matching admin console design */
+
+:root {
+  --bg-primary: #0f172a;
+  --bg-secondary: #1e293b;
+  --bg-card: #1e293b;
+  --border-color: #334155;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --accent-blue: #3b82f6;
+  --accent-blue-hover: #2563eb;
+  --accent-purple: #8b5cf6;
+  --error-color: #ef4444;
+  --success-color: #22c55e;
+}
+
+/* Reset & Base */
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+body, .login-pf body {
+  background: linear-gradient(135deg, var(--bg-primary) 0%, #0a0f1a 100%) !important;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* ============================
+   Language Selector - Click Style
+   ============================ */
+#kc-locale {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 1000;
+}
+
+#kc-locale-wrapper {
+  position: relative;
+}
+
+#kc-current-locale-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  font-family: inherit;
+}
+
+#kc-current-locale-link:hover {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border-color: var(--accent-blue);
+  text-decoration: none;
+}
+
+#kc-current-locale-link::after {
+  content: '▼';
+  font-size: 0.6rem;
+  margin-left: 0.25rem;
+  opacity: 0.7;
+}
+
+#kc-locale-dropdown {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  min-width: 140px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem 0;
+  display: none;
+}
+
+/* Only show on click via .show class */
+#kc-locale-dropdown.show {
+  display: block;
+}
+
+#kc-locale-dropdown li {
+  margin: 0;
+  padding: 0;
+}
+
+#kc-locale-dropdown a {
+  display: block;
+  padding: 0.6rem 1rem;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+#kc-locale-dropdown a:hover {
+  background: var(--accent-blue);
+  color: white;
+  text-decoration: none;
+}
+
+/* ============================
+   Page Layout
+   ============================ */
+.login-pf-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.login-pf .container-fluid,
+.login-pf-page .container-fluid {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+#kc-container-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  width: 100%;
+}
+
+/* ============================
+   Login Card
+   ============================ */
+#kc-login, .card-pf {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5) !important;
+  padding: 2.5rem !important;
+  width: 100%;
+  max-width: 420px;
+  margin: 1rem auto !important;
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.card-pf-body {
+  padding: 0 !important;
+}
+
+#kc-content,
+#kc-content-wrapper {
+  padding: 0;
+}
+
+/* ============================
+   Header & Logo
+   ============================ */
+#kc-header {
+  background: transparent;
+  padding: 0;
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+#kc-header-wrapper {
+  text-align: center;
+  padding: 0;
+  /* Hide the realm name text */
+  font-size: 0;
+  line-height: 0;
+}
+
+#kc-logo-wrapper {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+#kc-logo {
+  display: inline-block;
+  background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-purple) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-size: 2rem !important;
+  font-weight: 800;
+  line-height: 1.2 !important;
+}
+
+#kc-page-title, .login-pf-page-header h1 {
+  color: var(--text-primary) !important;
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0;
+  text-align: center;
+}
+
+/* ============================
+   Form Styles
+   ============================ */
+#kc-form,
+#kc-form-wrapper,
+#kc-form-login {
+  width: 100%;
+}
+
+.form-group {
+  margin-bottom: 1.25rem;
+}
+
+label, .control-label {
+  color: var(--text-secondary) !important;
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+/* Input Fields */
+input[type="text"],
+input[type="password"],
+input[type="email"],
+.form-control,
+.pf-c-form-control {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background: var(--bg-primary) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 8px !important;
+  color: var(--text-primary) !important;
+  font-size: 0.95rem;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus,
+input[type="email"]:focus,
+.form-control:focus,
+.pf-c-form-control:focus {
+  outline: none !important;
+  border-color: var(--accent-blue) !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2) !important;
+}
+
+input::placeholder {
+  color: var(--text-muted);
+}
+
+/* Input error */
+.input-error {
+  color: #fca5a5;
+  font-size: 0.8rem;
+  margin-top: 0.5rem;
+  display: block;
+}
+
+/* ============================
+   Buttons
+   ============================ */
+.btn-primary,
+input[type="submit"],
+#kc-login-btn,
+.pf-c-button.pf-m-primary {
+  width: 100%;
+  padding: 0.875rem 1.5rem;
+  background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-blue-hover) 100%) !important;
+  border: none !important;
+  border-radius: 8px !important;
+  color: #ffffff !important;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.3);
+}
+
+.btn-primary:hover,
+input[type="submit"]:hover,
+#kc-login-btn:hover {
+  background: linear-gradient(135deg, var(--accent-blue-hover) 0%, #1d4ed8 100%) !important;
+  box-shadow: 0 6px 12px -2px rgba(59, 130, 246, 0.4);
+  transform: translateY(-1px);
+}
+
+#kc-form-buttons {
+  margin-top: 1.5rem;
+}
+
+/* ============================
+   Links
+   ============================ */
+a {
+  color: var(--accent-blue);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+a:hover {
+  color: var(--accent-blue-hover);
+  text-decoration: underline;
+}
+
+/* ============================
+   Form Options (Remember me, Forgot password)
+   ============================ */
+#kc-form-options {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.checkbox label, #kc-form-options label {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+input[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--accent-blue);
+}
+
+.kc-forgot-password {
+  font-size: 0.875rem;
+}
+
+/* ============================
+   Alert Messages
+   ============================ */
+.alert {
+  padding: 1rem;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+  font-size: 0.875rem;
+}
+
+.alert-error, .alert-danger, .pf-c-alert.pf-m-danger {
+  background: rgba(239, 68, 68, 0.15) !important;
+  border: 1px solid rgba(239, 68, 68, 0.4) !important;
+  color: #fecaca !important;
+}
+
+.alert-success, .pf-c-alert.pf-m-success {
+  background: rgba(34, 197, 94, 0.15) !important;
+  border: 1px solid rgba(34, 197, 94, 0.4) !important;
+  color: #bbf7d0 !important;
+}
+
+.alert-warning, .pf-c-alert.pf-m-warning {
+  background: rgba(245, 158, 11, 0.15) !important;
+  border: 1px solid rgba(245, 158, 11, 0.4) !important;
+  color: #fde68a !important;
+}
+
+.alert-info, .pf-c-alert.pf-m-info {
+  background: rgba(59, 130, 246, 0.15) !important;
+  border: 1px solid rgba(59, 130, 246, 0.4) !important;
+  color: #bfdbfe !important;
+}
+
+/* ============================
+   Registration & Info
+   ============================ */
+#kc-registration {
+  margin-top: 1.5rem;
+  text-align: center;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border-color);
+}
+
+#kc-registration span {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+#kc-info, .kc-info-area {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  text-align: center;
+  margin-top: 1rem;
+}
+
+#kc-info-wrapper,
+#kc-info-message {
+  margin-top: 1rem;
+  text-align: center;
+}
+
+/* ============================
+   Social Login
+   ============================ */
+#kc-social-providers {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border-color);
+  text-align: center;
+}
+
+#kc-social-providers h4 {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin-bottom: 1rem;
+}
+
+.kc-social-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.kc-social-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.kc-social-link:hover {
+  background: var(--border-color);
+  text-decoration: none;
+}
+
+/* ============================
+   Footer - hide
+   ============================ */
+#kc-footer, .login-pf-footer,
+.pf-c-login__header, .pf-c-login__footer {
+  display: none;
+}
+
+/* ============================
+   Responsive
+   ============================ */
+@media (max-width: 480px) {
+  #kc-login, .card-pf {
+    margin: 0.5rem auto !important;
+    padding: 1.5rem !important;
+    border-radius: 12px !important;
+  }
+
+  #kc-form-options {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* ============================
+   PatternFly Overrides
+   ============================ */
+.pf-c-page, .pf-c-login {
+  background: transparent !important;
+}
+
+.pf-c-login__main {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 16px !important;
+}
+
+.login-pf .container {
+  padding: 0;
+  background: transparent;
+}
+
+.login-pf .card-pf {
+  margin: 0 auto;
+}
+
+.login-pf .row {
+  margin: 0;
+}
+
+.login-pf .col-sm-12 {
+  padding: 0;
+}
+
+/* ============================
+   Additional Forms
+   ============================ */
+#kc-otp-login-form,
+#kc-update-profile-form,
+#kc-reset-password-form {
+  width: 100%;
+}

@@ -2,9 +2,13 @@
   "realm": "manuals",
   "enabled": true,
   "registrationAllowed": false,
-  "rememberMe": false,
-  "resetPasswordAllowed": false,
+  "rememberMe": true,
+  "resetPasswordAllowed": true,
   "bruteForceProtected": true,
+  "loginTheme": "manuals-theme",
+  "internationalizationEnabled": true,
+  "supportedLocales": ["en", "ko"],
+  "defaultLocale": "ko",
   "roles": {
     "realm": [
       {
@@ -422,6 +426,5 @@
         }
       ]
     }
-  ],
-  "internationalizationEnabled": false
+  ]
 }
