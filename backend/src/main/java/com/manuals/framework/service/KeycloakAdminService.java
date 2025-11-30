@@ -1,6 +1,7 @@
 package com.manuals.framework.service;
 
 import com.manuals.framework.config.KeycloakAdminProperties;
+import com.manuals.framework.dto.RealmSummaryDto;
 import com.manuals.framework.dto.RoleSummaryDto;
 import org.keycloak.admin.client.Keycloak;
 import org.keycloak.admin.client.resource.RolesResource;
@@ -18,6 +19,16 @@ public class KeycloakAdminService {
     public KeycloakAdminService(Keycloak keycloak, KeycloakAdminProperties properties) {
         this.keycloak = keycloak;
         this.properties = properties;
+    }
+
+    public List<RealmSummaryDto> findAllRealms() {
+        return keycloak.realms().findAll().stream()
+                .map(realm -> new RealmSummaryDto(
+                        realm.getRealm(),
+                        realm.getDisplayName() != null ? realm.getDisplayName() : realm.getRealm(),
+                        realm.isEnabled()
+                ))
+                .toList();
     }
 
     public List<RoleSummaryDto> findAllRoles() {

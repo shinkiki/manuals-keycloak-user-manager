@@ -74,7 +74,7 @@
    - `infra/keycloak/manuals-realm-export.json`을 통해 realm import를 수행할 수 있습니다.
 
 4. **전체 스택 없이 개별 조합**
-   - 예: `app-db`, `keycloak-db`, `keycloak`만 띄운 뒤, 프론트/백엔드는 로컬 모드(`npm run dev`, `./gradlew bootRun`)로 실행하면서 `.env`를 통해 외부 DB/Keycloak을 참조하도록 설정.
+   - 예: `app-db`, `keycloak-db`, `keycloak`만 띄운 뒤, 프론트/백엔드는 로컬 모드(`npm run dev -- --host --port 4174`, `SERVER_PORT=8081 ./gradlew bootRun`)로 실행하면서 `.env`를 통해 외부 DB/Keycloak을 참조하도록 설정.
 
 > `docker compose up -d <service>` 방식으로 필요한 컨테이너만 기동하면, 로컬에서 실행 중인 서비스와 혼합해 테스트할 수 있습니다. 종료 시에는 `docker compose down <service>` 또는 전체 정리를 위해 `docker compose down -v`를 실행하세요.
 

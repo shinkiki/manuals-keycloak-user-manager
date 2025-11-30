@@ -34,15 +34,18 @@
     {
       "clientId": "admin-frontend",
       "publicClient": true,
+      "fullScopeAllowed": true,
       "redirectUris": [
         "http://localhost:4173/*",
         "http://localhost:8080/*",
-        "http://localhost:4174/*"
+        "http://localhost:4174/*",
+        "http://localhost:4175/*"
       ],
       "webOrigins": [
         "http://localhost:4173",
         "http://localhost:8080",
         "http://localhost:4174",
+        "http://localhost:4175",
         "http://localhost"
       ],
       "protocol": "openid-connect",
