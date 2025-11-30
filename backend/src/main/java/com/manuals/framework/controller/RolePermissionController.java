@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -27,6 +28,11 @@ public class RolePermissionController {
         this.service = service;
     }
 
+    @GetMapping
+    public List<RolePermissionDto> getAll() {
+        return service.findAll();
+    }
+
     @GetMapping("/{roleName}")
     public List<RolePermissionDto> getPermissions(@PathVariable String roleName) {
         return service.findByRole(roleName);
@@ -39,5 +45,10 @@ public class RolePermissionController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Role name mismatch");
         }
         return service.updatePermissions(request);
+    }
+
+    @DeleteMapping("/{roleName}")
+    public void deleteByRole(@PathVariable String roleName) {
+        service.deleteByRole(roleName);
     }
 }

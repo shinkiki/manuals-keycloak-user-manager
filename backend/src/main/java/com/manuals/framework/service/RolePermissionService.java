@@ -75,6 +75,10 @@ public class RolePermissionService {
         return rolePermissionRepository.saveAll(entities).stream().map(this::toDto).toList();
     }
 
+    public void deleteByRole(String roleName) {
+        rolePermissionRepository.deleteByRoleName(roleName);
+    }
+
     private RolePermissionDto toDto(RolePermission entity) {
     var resource = entity.getResource();
     ResourceDto resourceDto = new ResourceDto(
