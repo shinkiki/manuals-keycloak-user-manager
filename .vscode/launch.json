@@ -1,0 +1,38 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Spring API :: BootRun",
+      "request": "launch",
+      "mainClass": "com.manuals.framework.ManualsFrameworkApplication",
+      "cwd": "${workspaceFolder}/backend",
+  "vmArgs": "-Dserver.port=8081",
+  "envFile": "${workspaceFolder}/.env.local",
+      "console": "integratedTerminal"
+    },
+    {
+      "type": "node",
+      "request": "launch",
+      "name": "Admin Frontend :: Vite Dev Server",
+      "cwd": "${workspaceFolder}/admin-frontend",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
+  "envFile": "${workspaceFolder}/.env.local",
+      "console": "integratedTerminal",
+      "skipFiles": [
+        "<node_internals>/**"
+      ]
+    },
+    {
+      "type": "chrome",
+      "request": "launch",
+      "name": "Admin Frontend :: Chrome Debug",
+      "url": "http://localhost:5173",
+      "webRoot": "${workspaceFolder}/admin-frontend/src"
+    }
+  ]
+}

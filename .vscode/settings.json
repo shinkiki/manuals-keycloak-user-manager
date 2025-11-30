@@ -1,0 +1,8 @@
+{
+  "java.import.gradle.projects": [
+    "backend"
+  ],
+  "java.import.gradle.wrapper.enabled": true,
+  "java.compile.nullAnalysis.mode": "automatic",
+  "java.configuration.updateBuildConfiguration": "interactive"
+}
