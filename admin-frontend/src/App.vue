@@ -170,6 +170,11 @@ watch(initialized, async (isInitialized) => {
           :disabled="realmLoading"
           class="realm-select"
           placeholder="렐름을 선택하세요"
+          :pt="{
+            listContainer: { class: 'realm-select-panel' },
+            list: { class: 'realm-select-list' },
+            option: { class: 'realm-select-option' }
+          }"
         />
       </div>
 
@@ -287,6 +292,49 @@ watch(initialized, async (isInitialized) => {
 
 .realm-select {
   width: 100%;
+}
+
+/* Realm Select 다크 테마 스타일 */
+:deep(.realm-select.p-select) {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+:deep(.realm-select.p-select:hover) {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+:deep(.realm-select.p-select:focus),
+:deep(.realm-select.p-select.p-focus) {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);
+}
+
+:deep(.realm-select .p-select-label) {
+  color: #f1f5f9;
+  font-weight: 500;
+  padding: 0.625rem 0.875rem;
+}
+
+:deep(.realm-select .p-select-label.p-placeholder) {
+  color: #94a3b8;
+}
+
+:deep(.realm-select .p-select-dropdown) {
+  color: #94a3b8;
+  width: 2.5rem;
+}
+
+:deep(.realm-select .p-select-dropdown:hover) {
+  color: #f1f5f9;
+}
+
+:deep(.realm-select .p-select-clear-icon) {
+  color: #94a3b8;
 }
 
 .sidebar-nav {
