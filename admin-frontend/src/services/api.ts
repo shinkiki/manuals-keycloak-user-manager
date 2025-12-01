@@ -14,6 +14,7 @@ export const configureApiClient = (authStore: AuthStore) => {
 
   apiClient.interceptors.request.use((config) => {
     const token = authStore.token;
+    console.log('[API] Request interceptor - token exists:', !!token, 'url:', config.url);
     if (token) {
       config.headers = config.headers ?? {};
       config.headers.Authorization = `Bearer ${token}`;

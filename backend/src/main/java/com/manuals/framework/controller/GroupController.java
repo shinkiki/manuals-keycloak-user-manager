@@ -2,6 +2,7 @@ package com.manuals.framework.controller;
 
 import com.manuals.framework.dto.GroupDto;
 import com.manuals.framework.dto.GroupRequest;
+import com.manuals.framework.dto.RoleSummaryDto;
 import com.manuals.framework.dto.UserDto;
 import com.manuals.framework.service.KeycloakAdminService;
 import jakarta.validation.Valid;
@@ -50,5 +51,28 @@ public class GroupController {
     @GetMapping("/{groupId}/members")
     public List<UserDto> getMembers(@PathVariable String realmName, @PathVariable String groupId) {
         return keycloakAdminService.getGroupMembers(realmName, groupId);
+    }
+
+    // ==================== Group Role Mappings ====================
+    @GetMapping("/{groupId}/role-mappings/realm")
+    public List<RoleSummaryDto> getGroupRealmRoles(@PathVariable String realmName, @PathVariable String groupId) {
+        return keycloakAdminService.getGroupRealmRoles(realmName, groupId);
+    }
+
+    @GetMapping("/{groupId}/role-mappings/realm/available")
+    public List<RoleSummaryDto> getAvailableRealmRoles(@PathVariable String realmName, @PathVariable String groupId) {
+        return keycloakAdminService.getAvailableRealmRolesForGroup(realmName, groupId);
+    }
+
+    @PostMapping("/{groupId}/role-mappings/realm")
+    public void addRealmRoles(@PathVariable String realmName, @PathVariable String groupId,
+                              @RequestBody List<String> roleNames) {
+        keycloakAdminService.addRealmRolesToGroup(realmName, groupId, roleNames);
+    }
+
+    @DeleteMapping("/{groupId}/role-mappings/realm")
+    public void removeRealmRoles(@PathVariable String realmName, @PathVariable String groupId,
+                                 @RequestBody List<String> roleNames) {
+        keycloakAdminService.removeRealmRolesFromGroup(realmName, groupId, roleNames);
     }
 }

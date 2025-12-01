@@ -153,3 +153,55 @@ export async function updateClient(realmName: string, id: string, data: ClientRe
 export async function deleteClient(realmName: string, id: string): Promise<void> {
   await apiClient.delete(`/auth/realms/${realmName}/clients/${id}`);
 }
+
+// ==================== User Role Mappings ====================
+export async function fetchUserRealmRoles(realmName: string, userId: string): Promise<Role[]> {
+  const response = await apiClient.get<Role[]>(`/auth/realms/${realmName}/users/${userId}/role-mappings/realm`);
+  return response.data;
+}
+
+export async function fetchAvailableRealmRolesForUser(realmName: string, userId: string): Promise<Role[]> {
+  const response = await apiClient.get<Role[]>(`/auth/realms/${realmName}/users/${userId}/role-mappings/realm/available`);
+  return response.data;
+}
+
+export async function addRealmRolesToUser(realmName: string, userId: string, roleNames: string[]): Promise<void> {
+  await apiClient.post(`/auth/realms/${realmName}/users/${userId}/role-mappings/realm`, roleNames);
+}
+
+export async function removeRealmRolesFromUser(realmName: string, userId: string, roleNames: string[]): Promise<void> {
+  await apiClient.delete(`/auth/realms/${realmName}/users/${userId}/role-mappings/realm`, { data: roleNames });
+}
+
+// ==================== User Group Membership ====================
+export async function fetchUserGroups(realmName: string, userId: string): Promise<Group[]> {
+  const response = await apiClient.get<Group[]>(`/auth/realms/${realmName}/users/${userId}/groups`);
+  return response.data;
+}
+
+export async function addUserToGroup(realmName: string, userId: string, groupId: string): Promise<void> {
+  await apiClient.put(`/auth/realms/${realmName}/users/${userId}/groups/${groupId}`);
+}
+
+export async function removeUserFromGroup(realmName: string, userId: string, groupId: string): Promise<void> {
+  await apiClient.delete(`/auth/realms/${realmName}/users/${userId}/groups/${groupId}`);
+}
+
+// ==================== Group Role Mappings ====================
+export async function fetchGroupRealmRoles(realmName: string, groupId: string): Promise<Role[]> {
+  const response = await apiClient.get<Role[]>(`/auth/realms/${realmName}/groups/${groupId}/role-mappings/realm`);
+  return response.data;
+}
+
+export async function fetchAvailableRealmRolesForGroup(realmName: string, groupId: string): Promise<Role[]> {
+  const response = await apiClient.get<Role[]>(`/auth/realms/${realmName}/groups/${groupId}/role-mappings/realm/available`);
+  return response.data;
+}
+
+export async function addRealmRolesToGroup(realmName: string, groupId: string, roleNames: string[]): Promise<void> {
+  await apiClient.post(`/auth/realms/${realmName}/groups/${groupId}/role-mappings/realm`, roleNames);
+}
+
+export async function removeRealmRolesFromGroup(realmName: string, groupId: string, roleNames: string[]): Promise<void> {
+  await apiClient.delete(`/auth/realms/${realmName}/groups/${groupId}/role-mappings/realm`, { data: roleNames });
+}

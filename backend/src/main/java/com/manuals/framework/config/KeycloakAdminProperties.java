@@ -11,7 +11,8 @@ import jakarta.validation.constraints.NotBlank;
 public record KeycloakAdminProperties(
         @NotBlank String serverUrl,
         @NotBlank String realm,
-        @NotBlank String clientId,
-        @NotBlank String clientSecret
+        @NotBlank String username,
+        @NotBlank String password,
+        @DefaultValue("admin-cli") String clientId
 ) {
 }

@@ -56,7 +56,7 @@ const groupedMappings = computed(() => {
     if (!groups[m.roleName]) {
       groups[m.roleName] = [];
     }
-    groups[m.roleName].push(m);
+    groups[m.roleName]!.push(m);
   });
   return groups;
 });
@@ -260,7 +260,8 @@ const getActionSeverity = (action: Action) => {
   }
 };
 
-const toggleAction = (action: Action) => {
+// @ts-ignore - kept for future use
+const _toggleAction = (action: Action) => {
   const idx = formData.value.actions.indexOf(action);
   if (idx >= 0) {
     formData.value.actions.splice(idx, 1);

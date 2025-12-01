@@ -5,18 +5,32 @@ import { useToast } from 'primevue/usetoast';
 
 import Card from 'primevue/card';
 import Tree from 'primevue/tree';
+import type { TreeNode } from 'primevue/treenode';
 import Button from 'primevue/button';
 import InputText from 'primevue/inputtext';
-import IconField from 'primevue/iconfield';
-import InputIcon from 'primevue/inputicon';
 import Tag from 'primevue/tag';
 import ProgressSpinner from 'primevue/progressspinner';
 import Dialog from 'primevue/dialog';
 import ConfirmDialog from 'primevue/confirmdialog';
 import { useConfirm } from 'primevue/useconfirm';
-import type { TreeSelectionKeys, TreeNode } from 'primevue/tree';
+import type { TreeSelectionKeys } from 'primevue/tree';
+import Listbox from 'primevue/listbox';
 
-import { fetchGroups, createGroup, updateGroup, deleteGroup, fetchGroupMembers, type Group, type GroupRequest, type User } from '@/services/realm';
+import {
+  fetchGroups,
+  createGroup,
+  updateGroup,
+  deleteGroup,
+  fetchGroupMembers,
+  fetchGroupRealmRoles,
+  fetchAvailableRealmRolesForGroup,
+  addRealmRolesToGroup,
+  removeRealmRolesFromGroup,
+  type Group,
+  type GroupRequest,
+  type User,
+  type Role,
+} from '@/services/realm';
 
 const route = useRoute();
 const toast = useToast();
@@ -34,6 +48,14 @@ const saving = ref(false);
 const selectedGroup = ref<Group | null>(null);
 const groupMembers = ref<User[]>([]);
 const loadingMembers = ref(false);
+
+// 역할 매핑 관련 상태
+const roleDialogVisible = ref(false);
+const rolesLoading = ref(false);
+const assignedRoles = ref<Role[]>([]);
+const availableRoles = ref<Role[]>([]);
+const selectedAssignedRoles = ref<Role[]>([]);
+const selectedAvailableRoles = ref<Role[]>([]);
 
 const formData = ref<GroupRequest>({
   name: '',
@@ -203,6 +225,81 @@ const confirmDelete = () => {
   });
 };
 
+// ==================== 역할 매핑 관련 함수 ====================
+const openRoleDialog = async () => {
+  if (!selectedGroup.value) return;
+  roleDialogVisible.value = true;
+  await loadGroupRoles();
+};
+
+const loadGroupRoles = async () => {
+  if (!selectedGroup.value) return;
+  rolesLoading.value = true;
+  try {
+    const [assigned, available] = await Promise.all([
+      fetchGroupRealmRoles(realmName.value, selectedGroup.value.id),
+      fetchAvailableRealmRolesForGroup(realmName.value, selectedGroup.value.id),
+    ]);
+    assignedRoles.value = assigned;
+    availableRoles.value = available;
+    selectedAssignedRoles.value = [];
+    selectedAvailableRoles.value = [];
+  } catch (error: any) {
+    toast.add({
+      severity: 'error',
+      summary: '오류',
+      detail: '역할 정보를 불러오는데 실패했습니다.',
+      life: 3000,
+    });
+  } finally {
+    rolesLoading.value = false;
+  }
+};
+
+const addRolesToGroup = async () => {
+  if (!selectedGroup.value || selectedAvailableRoles.value.length === 0) return;
+  try {
+    const roleNames = selectedAvailableRoles.value.map(r => r.name);
+    await addRealmRolesToGroup(realmName.value, selectedGroup.value.id, roleNames);
+    toast.add({
+      severity: 'success',
+      summary: '성공',
+      detail: '역할이 추가되었습니다.',
+      life: 3000,
+    });
+    await loadGroupRoles();
+  } catch (error: any) {
+    toast.add({
+      severity: 'error',
+      summary: '오류',
+      detail: '역할 추가에 실패했습니다.',
+      life: 3000,
+    });
+  }
+};
+
+const removeRolesFromGroup = async () => {
+  if (!selectedGroup.value || selectedAssignedRoles.value.length === 0) return;
+  try {
+    const roleNames = selectedAssignedRoles.value.map(r => r.name);
+    await removeRealmRolesFromGroup(realmName.value, selectedGroup.value.id, roleNames);
+    toast.add({
+      severity: 'success',
+      summary: '성공',
+      detail: '역할이 제거되었습니다.',
+      life: 3000,
+    });
+    await loadGroupRoles();
+  } catch (error: any) {
+    toast.add({
+      severity: 'error',
+      summary: '오류',
+      detail: '역할 제거에 실패했습니다.',
+      life: 3000,
+    });
+  }
+};
+
 onMounted(() => {
   loadGroups();
 });
@@ -294,6 +391,7 @@ onMounted(() => {
             </div>
 
             <div class="detail-actions">
+              <Button label="역할 관리" icon="pi pi-key" severity="help" @click="openRoleDialog" />
               <Button label="수정" icon="pi pi-pencil" severity="info" @click="openEditDialog" />
               <Button label="삭제" icon="pi pi-trash" severity="danger" outlined @click="confirmDelete" />
             </div>
@@ -328,6 +426,67 @@ onMounted(() => {
           :loading="saving"
           :disabled="!formData.name"
         />
+      </template>
+    </Dialog>
+
+    <!-- Role Mapping Dialog -->
+    <Dialog
+      v-model:visible="roleDialogVisible"
+      header="역할 관리"
+      :style="{ width: '700px' }"
+      :modal="true"
+    >
+      <div class="role-dialog-content">
+        <p class="role-dialog-info">
+          <i class="pi pi-info-circle"></i>
+          <strong>{{ selectedGroup?.name }}</strong> 그룹에 역할을 할당하면, 이 그룹의 모든 멤버가 해당 역할을 상속받습니다.
+        </p>
+        
+        <ProgressSpinner v-if="rolesLoading" class="loading-spinner" />
+        <div v-else class="role-mapping-container">
+          <div class="role-list">
+            <h4>할당 가능한 역할</h4>
+            <Listbox
+              v-model="selectedAvailableRoles"
+              :options="availableRoles"
+              optionLabel="name"
+              :multiple="true"
+              :metaKeySelection="false"
+              class="role-listbox"
+              emptyMessage="할당 가능한 역할이 없습니다."
+            />
+          </div>
+          <div class="role-actions">
+            <Button
+              icon="pi pi-angle-right"
+              @click="addRolesToGroup"
+              :disabled="selectedAvailableRoles.length === 0"
+              v-tooltip.top="'역할 추가'"
+            />
+            <Button
+              icon="pi pi-angle-left"
+              @click="removeRolesFromGroup"
+              :disabled="selectedAssignedRoles.length === 0"
+              v-tooltip.top="'역할 제거'"
+            />
+          </div>
+          <div class="role-list">
+            <h4>할당된 역할</h4>
+            <Listbox
+              v-model="selectedAssignedRoles"
+              :options="assignedRoles"
+              optionLabel="name"
+              :multiple="true"
+              :metaKeySelection="false"
+              class="role-listbox"
+              emptyMessage="할당된 역할이 없습니다."
+            />
+          </div>
+        </div>
+      </div>
+
+      <template #footer>
+        <Button label="닫기" severity="secondary" text @click="roleDialogVisible = false" />
       </template>
     </Dialog>
   </div>
@@ -519,6 +678,63 @@ onMounted(() => {
 
 .w-full {
   width: 100%;
+}
+
+/* 역할 매핑 다이얼로그 스타일 */
+.role-dialog-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.role-dialog-info {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: var(--surface-100);
+  border-radius: 6px;
+  font-size: 0.9rem;
+  color: var(--text-color-secondary);
+  margin: 0;
+}
+
+.role-dialog-info i {
+  color: var(--primary-color);
+}
+
+.role-mapping-container {
+  display: flex;
+  gap: 1rem;
+  align-items: stretch;
+}
+
+.role-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.role-list h4 {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+.role-listbox {
+  flex: 1;
+  min-height: 250px;
+  max-height: 250px;
+  overflow-y: auto;
+}
+
+.role-actions {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0 0.5rem;
 }
 
 @media (max-width: 1024px) {

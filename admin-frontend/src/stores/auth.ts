@@ -1,8 +1,18 @@
 import { defineStore } from 'pinia';
-import Keycloak, { type KeycloakProfile, type KeycloakUserInfo } from 'keycloak-js';
+import Keycloak, { type KeycloakProfile } from 'keycloak-js';
 
 const SUPER_ROLE_FALLBACK = 'ROLE_SUPER_ADMIN';
 const ROLE_PREFIX = 'ROLE_';
+
+// keycloak-js의 loadUserInfo() 반환 타입
+interface KeycloakUserInfo {
+  sub?: string;
+  preferred_username?: string;
+  email?: string;
+  given_name?: string;
+  family_name?: string;
+  [key: string]: unknown;
+}
 
 type TokenRoles = {
   realm_access?: { roles?: string[] };

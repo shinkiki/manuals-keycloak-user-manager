@@ -48,7 +48,7 @@ export const useRealmStore = defineStore('realm', {
         const savedRealm = localStorage.getItem(STORAGE_KEY);
         if (savedRealm && realms.some((r: RealmInfo) => r.name === savedRealm)) {
           this.selectedRealm = savedRealm;
-        } else if (realms.length > 0) {
+        } else if (realms.length > 0 && realms[0]) {
           this.selectedRealm = realms[0].name;
         }
 

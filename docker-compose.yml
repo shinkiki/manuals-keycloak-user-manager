@@ -40,11 +40,14 @@ services:
       APP_DB_JDBC_URL: "${APP_DB_JDBC_URL:-jdbc:postgresql://app-db:5432/manuals_app}"
       APP_DB_USERNAME: "${APP_DB_USERNAME:-manuals}"
       APP_DB_PASSWORD: "${APP_DB_PASSWORD:-manuals}"
-      KEYCLOAK_ISSUER_URI: "${KEYCLOAK_ISSUER_URI:-http://keycloak:8080/auth/realms/manuals}"
+      KEYCLOAK_ISSUER_URI: "${KEYCLOAK_ISSUER_URI:-http://localhost:8080/auth/realms/manuals}"
+      KEYCLOAK_JWK_SET_URI: "${KEYCLOAK_JWK_SET_URI:-http://keycloak:8080/auth/realms/manuals/protocol/openid-connect/certs}"
       KEYCLOAK_SERVER_URL: "${KEYCLOAK_SERVER_URL:-http://keycloak:8080/auth}"
       KEYCLOAK_REALM: "${KEYCLOAK_REALM:-manuals}"
-      KEYCLOAK_ADMIN_CLIENT_ID: "${KEYCLOAK_ADMIN_CLIENT_ID:-spring-api}"
-      KEYCLOAK_ADMIN_CLIENT_SECRET: "${KEYCLOAK_ADMIN_CLIENT_SECRET:-change-me}"
+      KEYCLOAK_ADMIN_REALM: "${KEYCLOAK_ADMIN_REALM:-master}"
+      KEYCLOAK_ADMIN_CLIENT_ID: "${KEYCLOAK_ADMIN_CLIENT_ID:-admin-cli}"
+      KEYCLOAK_ADMIN_USERNAME: "${KEYCLOAK_ADMIN_USERNAME:-admin}"
+      KEYCLOAK_ADMIN_PASSWORD: "${KEYCLOAK_ADMIN_PASSWORD:-admin}"
       SUPER_ROLE: "${SUPER_ROLE:-ROLE_SUPER_ADMIN}"
     depends_on:
       app-db:
@@ -55,7 +58,7 @@ services:
       - service-net
 
   keycloak:
-    image: quay.io/keycloak/keycloak:25.0
+    image: quay.io/keycloak/keycloak:26.0.5
     command: [
       "start-dev",
       "--http-port=8080",

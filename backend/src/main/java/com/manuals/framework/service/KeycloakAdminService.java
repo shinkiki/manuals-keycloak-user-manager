@@ -12,7 +12,6 @@ import org.springframework.web.server.ResponseStatusException;
 import jakarta.ws.rs.core.Response;
 import java.util.Collections;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class KeycloakAdminService {
@@ -297,5 +296,90 @@ public class KeycloakAdminService {
                 client.getRedirectUris(),
                 client.getWebOrigins()
         );
+    }
+
+    // ==================== User Role Mappings ====================
+    public List<RoleSummaryDto> getUserRealmRoles(String realmName, String userId) {
+        return getRealmResource(realmName).users().get(userId).roles().realmLevel().listEffective().stream()
+                .map(role -> new RoleSummaryDto(role.getName(), role.getDescription(), role.isComposite() ? 1L : 0L))
+                .toList();
+    }
+
+    public List<RoleSummaryDto> getAvailableRealmRolesForUser(String realmName, String userId) {
+        return getRealmResource(realmName).users().get(userId).roles().realmLevel().listAvailable().stream()
+                .map(role -> new RoleSummaryDto(role.getName(), role.getDescription(), role.isComposite() ? 1L : 0L))
+                .toList();
+    }
+
+    public void addRealmRolesToUser(String realmName, String userId, List<String> roleNames) {
+        UserResource userResource = getRealmResource(realmName).users().get(userId);
+        RolesResource rolesResource = getRealmResource(realmName).roles();
+        
+        List<RoleRepresentation> roles = roleNames.stream()
+                .map(roleName -> rolesResource.get(roleName).toRepresentation())
+                .toList();
+        
+        userResource.roles().realmLevel().add(roles);
+    }
+
+    public void removeRealmRolesFromUser(String realmName, String userId, List<String> roleNames) {
+        UserResource userResource = getRealmResource(realmName).users().get(userId);
+        RolesResource rolesResource = getRealmResource(realmName).roles();
+        
+        List<RoleRepresentation> roles = roleNames.stream()
+                .map(roleName -> rolesResource.get(roleName).toRepresentation())
+                .toList();
+        
+        userResource.roles().realmLevel().remove(roles);
+    }
+
+    // ==================== User Group Membership ====================
+    public List<GroupDto> getUserGroups(String realmName, String userId) {
+        return getRealmResource(realmName).users().get(userId).groups().stream()
+                .map(this::toGroupDto)
+                .toList();
+    }
+
+    public void addUserToGroup(String realmName, String userId, String groupId) {
+        getRealmResource(realmName).users().get(userId).joinGroup(groupId);
+    }
+
+    public void removeUserFromGroup(String realmName, String userId, String groupId) {
+        getRealmResource(realmName).users().get(userId).leaveGroup(groupId);
+    }
+
+    // ==================== Group Role Mappings ====================
+    public List<RoleSummaryDto> getGroupRealmRoles(String realmName, String groupId) {
+        return getRealmResource(realmName).groups().group(groupId).roles().realmLevel().listEffective().stream()
+                .map(role -> new RoleSummaryDto(role.getName(), role.getDescription(), role.isComposite() ? 1L : 0L))
+                .toList();
+    }
+
+    public List<RoleSummaryDto> getAvailableRealmRolesForGroup(String realmName, String groupId) {
+        return getRealmResource(realmName).groups().group(groupId).roles().realmLevel().listAvailable().stream()
+                .map(role -> new RoleSummaryDto(role.getName(), role.getDescription(), role.isComposite() ? 1L : 0L))
+                .toList();
+    }
+
+    public void addRealmRolesToGroup(String realmName, String groupId, List<String> roleNames) {
+        GroupResource groupResource = getRealmResource(realmName).groups().group(groupId);
+        RolesResource rolesResource = getRealmResource(realmName).roles();
+        
+        List<RoleRepresentation> roles = roleNames.stream()
+                .map(roleName -> rolesResource.get(roleName).toRepresentation())
+                .toList();
+        
+        groupResource.roles().realmLevel().add(roles);
+    }
+
+    public void removeRealmRolesFromGroup(String realmName, String groupId, List<String> roleNames) {
+        GroupResource groupResource = getRealmResource(realmName).groups().group(groupId);
+        RolesResource rolesResource = getRealmResource(realmName).roles();
+        
+        List<RoleRepresentation> roles = roleNames.stream()
+                .map(roleName -> rolesResource.get(roleName).toRepresentation())
+                .toList();
+        
+        groupResource.roles().realmLevel().remove(roles);
     }
 }
