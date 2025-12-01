@@ -2,104 +2,254 @@
 
 매뉴얼 거버넌스 플랫폼의 레퍼런스 구현입니다. 다음 구성 요소를 포함합니다.
 
-- **Admin Frontend** – 리소스/역할/매핑 관리를 위한 Vue 3 + Vite 기반 SPA
-- **Spring API** – DB 기반 리소스 인가를 제공하는 Spring Boot 3 Resource Server
-- **Keycloak** – 인증 및 역할 발급을 담당하는 IdP
-- **PostgreSQL** – Keycloak 전용 DB와 애플리케이션 RBAC 데이터 DB를 분리 운영
+- **Admin Frontend** – Keycloak 렐름, 사용자, 역할, 그룹 및 RBAC 권한을 관리하는 Vue 3 + Vite + PrimeVue 기반 SPA
+- **Spring API** – Keycloak Admin Client와 DB 기반 리소스 인가를 제공하는 Spring Boot 3.4 Resource Server
+- **Keycloak 26.0.5** – 인증 및 역할 발급을 담당하는 IdP
+- **PostgreSQL 16** – Keycloak 전용 DB와 애플리케이션 RBAC 데이터 DB를 분리 운영
 - **Reverse Proxy** – `/`(SPA), `/api`(Spring), `/auth`(Keycloak)을 라우팅하는 NGINX 프론트
 
-## 로컬 개발 환경
+## 기술 스택
 
-- **백엔드:** `cd backend && ./gradlew bootRun` (기본 H2 메모리 DB 사용)
-   - Docker reverse-proxy가 호스트 `8080` 포트를 점유한 상태라면, 디버그 시 백엔드를 `8081`로 실행하세요. 예: `SERVER_PORT=8081 ./gradlew bootRun` 또는 `.vscode/launch.json` 디버그 구성을 사용합니다.
-- **프론트엔드:** `cd admin-frontend && npm install && npm run dev`
-- **테스트:**
-  - 백엔드: `./gradlew test`
-  - 프론트엔드: `npm run build` (타입 체크 + 프로덕션 번들)
+| 구성 요소 | 버전 |
+|-----------|------|
+| Java | 21 |
+| Spring Boot | 3.4.12 |
+| Keycloak | 26.0.5 |
+| keycloak-admin-client | 26.0.5 |
+| Vue | 3.5.12 |
+| Vite | 6.0.1 |
+| PrimeVue | 4.5.0 |
+| PostgreSQL | 16.11 |
+| Nginx | 1.27 |
 
-## Docker 스택 실행 절차
+## 빠른 시작 (Docker)
 
-1. `.env.example`을 `.env`로 복사하고, Keycloak/Spring 비밀값 등을 수정합니다.
-2. 루트에서 전체 스택을 빌드 후 실행합니다.
+1. 저장소를 클론하고 실행합니다:
 
    ```bash
    docker compose up --build
    ```
 
-3. 주요 접속 포인트
+2. 관리 콘솔에 접속합니다:
+   - **URL:** http://localhost:8080
+   - **로그인:** `admin` / `admin`
 
-   | 주소                     | 설명                         |
-   |--------------------------|------------------------------|
-   | http://localhost:8080    | Reverse Proxy (SPA 제공)     |
-   | http://localhost:8080/api| Spring API (Proxy 경유)      |
-   | http://localhost:8080/auth| Keycloak Admin Console      |
+3. 접속 포인트:
 
-4. 종료 및 볼륨 정리
+   | URL | 설명 |
+   |-----|------|
+   | http://localhost:8080 | Admin Console (SPA) |
+   | http://localhost:8080/api | Spring API |
+   | http://localhost:8080/auth | Keycloak Admin Console |
+
+4. 스택 종료:
 
    ```bash
    docker compose down -v
    ```
 
-> Keycloak 리다이렉트가 외부에서 보이는 호스트/포트를 사용하도록 `.env`의 `KC_HOSTNAME_URL` 값을 설정하세요. 기본값은 `http://localhost:8080/auth`이며, 프록시 포트를 변경했다면 이 값도 같이 수정해야 합니다.
+## 로컬 개발 환경
 
-### Keycloak / Postgres 단독 실행 팁
+### 필수 요구사항
 
-풀 스택이 아닌, 특정 서비스만 별도로 띄워서 로컬 개발과 연동하고 싶다면 다음과 같이 진행할 수 있습니다.
+- Java 21
+- Node.js 20+
+- Docker (Keycloak용)
 
-1. **애플리케이션 DB (app-db)만 실행**
+### 옵션 1: 전체 Docker 스택 + 로컬 백엔드 디버깅
+
+1. Docker 스택을 시작합니다:
    ```bash
-   docker compose up -d app-db
+   docker compose up -d
    ```
-   - 기본 포트 `5432`. `.env`의 `APP_DB_*` 값을 그대로 사용합니다.
-   - 백엔드 `application.yml`에서 `APP_DB_JDBC_URL`을 `jdbc:postgresql://localhost:5432/manuals_app` 으로 override하면 로컬 Spring 인스턴스가 이 컨테이너에 연결됩니다.
 
-2. **Keycloak DB (keycloak-db)만 실행**
+2. 백엔드를 로컬에서 실행합니다 (Docker Keycloak에 연결):
    ```bash
-   docker compose up -d keycloak-db
+   cd backend
+   KEYCLOAK_ISSUER_URI=http://localhost:8080/auth/realms/manuals \
+   KEYCLOAK_SERVER_URL=http://localhost:8080/auth \
+   KEYCLOAK_ADMIN_REALM=master \
+   KEYCLOAK_ADMIN_USERNAME=admin \
+   KEYCLOAK_ADMIN_PASSWORD=admin \
+   SERVER_PORT=8081 \
+   ./gradlew bootRun
    ```
-   - 포트 `5432` (Compose 내부에서는 별도 네트워크지만 단독 실행 시 localhost로 접근 가능). 환경 변수 `KEYCLOAK_DB_USERNAME/PASSWORD`를 사용합니다.
 
-3. **Keycloak만 실행 (DB 선행 필요)**
+3. 프론트엔드를 로컬에서 실행합니다:
    ```bash
-   docker compose up -d keycloak
+   cd admin-frontend
+   npm install
+   VITE_API_BASE_URL=http://localhost:8081 npm run dev
    ```
-   - `keycloak-db`가 먼저 실행/Healthy 상태여야 합니다.
-   - Keycloak은 컨테이너 내부 8080 포트 (`/auth` 경로)로만 노출됩니다. 호스트에서 `http://localhost:8080/auth`로 접근하려면 reverse-proxy 서비스도 함께 실행해 포트를 개방하세요.
 
-     ```bash
-     docker compose up -d reverse-proxy keycloak keycloak-db
-     ```
+### 옵션 2: 최소 Docker (Keycloak만)
 
-   - reverse-proxy 없이 Keycloak만 직접 노출하려면 임시로 포트를 매핑한 override 파일을 만들거나 `docker compose run --service-ports keycloak`처럼 서비스 포트를 외부로 열어야 합니다.
-   - `infra/keycloak/manuals-realm-export.json`을 통해 realm import를 수행할 수 있습니다.
+1. Keycloak과 DB만 시작합니다:
+   ```bash
+   docker compose up -d keycloak keycloak-db reverse-proxy
+   ```
 
-4. **전체 스택 없이 개별 조합**
-   - 예: `app-db`, `keycloak-db`, `keycloak`만 띄운 뒤, 프론트/백엔드는 로컬 모드(`npm run dev -- --host --port 4174`, `SERVER_PORT=8081 ./gradlew bootRun`)로 실행하면서 `.env`를 통해 외부 DB/Keycloak을 참조하도록 설정.
+2. H2 인메모리 DB로 백엔드를 실행합니다:
+   ```bash
+   cd backend
+   KEYCLOAK_ISSUER_URI=http://localhost:8080/auth/realms/manuals \
+   KEYCLOAK_SERVER_URL=http://localhost:8080/auth \
+   KEYCLOAK_ADMIN_REALM=master \
+   KEYCLOAK_ADMIN_USERNAME=admin \
+   KEYCLOAK_ADMIN_PASSWORD=admin \
+   SERVER_PORT=8081 \
+   ./gradlew bootRun
+   ```
 
-> `docker compose up -d <service>` 방식으로 필요한 컨테이너만 기동하면, 로컬에서 실행 중인 서비스와 혼합해 테스트할 수 있습니다. 종료 시에는 `docker compose down <service>` 또는 전체 정리를 위해 `docker compose down -v`를 실행하세요.
+3. 프론트엔드를 실행합니다:
+   ```bash
+   cd admin-frontend
+   npm install
+   VITE_API_BASE_URL=http://localhost:8081 \
+   VITE_KEYCLOAK_URL=http://localhost:8080/auth \
+   npm run dev
+   ```
 
-## Keycloak Realm Import
+### VS Code 실행 구성
 
-- 파일 위치: `infra/keycloak/manuals-realm-export.json`
-- 구성: Realm `manuals`, 클라이언트(`admin-frontend`, `spring-api`), 역할(`ROLE_SUPER_ADMIN`, `ROLE_ADMIN`, `ROLE_EDITOR`), 초기 사용자 `admin / admin`
-- 방법: Keycloak Admin Console → *Realm settings* → *Import* 메뉴에서 JSON 업로드, 혹은 Keycloak 실행 시 `--import-realm` 옵션으로 마운트
-- `spring-api` 클라이언트 시크릿 기본값은 `change-me`이므로 `.env`의 `KEYCLOAK_ADMIN_CLIENT_SECRET`과 반드시 동기화하세요.
+VS Code 사용자를 위해 `.vscode/launch.json`에 디버그 구성이 준비되어 있습니다:
+- **Spring Boot Debug (8081)** – 포트 8081에서 Docker Keycloak 연결로 백엔드 시작
 
-## 기본 RBAC Seed 데이터
+### 테스트 실행
 
-Flyway 마이그레이션 `V2__seed_initial_permissions.sql`이 다음 리소스와 권한 매핑을 미리 생성합니다.
+```bash
+# 백엔드 테스트
+cd backend && ./gradlew test
 
-| 리소스 키                     | 설명                         | 기본 역할/Action                |
-|------------------------------|------------------------------|----------------------------------|
-| `api:resources`              | 리소스 정의 API              | Super Admin (MANAGE), Admin (MANAGE), Editor (READ) |
-| `api:role-permissions`       | 역할-리소스 매핑 API        | Super Admin (MANAGE), Admin (WRITE) |
-| `ui:permission-management`   | 권한 관리 화면               | Super Admin (MANAGE), Editor (READ) |
+# 프론트엔드 타입 체크 및 빌드
+cd admin-frontend && npm run build
+```
 
-이 시드 덕분에 Admin UI를 띄우자마자 리소스/역할 데이터가 표시되며, Keycloak realm import와 맞물려 바로 권한 검증을 진행할 수 있습니다.
+## 주요 기능
 
-## 참고 문서
+### 멀티 렐름 관리 (Super Admin)
 
-- `docs/architecture.md` – 전체 토폴로지, 인증/인가 모델, 데이터 구조
-- `docs/framework-roadmap.md` – 프로덕션 강화를 위한 남은 TODO 체크리스트
+Super Admin은 단일 관리 콘솔에서 여러 Keycloak 렐름을 관리할 수 있습니다:
 
-필요 시 Dockerfile, Compose Override, Keycloak Realm Export 등을 확장하여 환경에 맞게 커스터마이즈하면 됩니다.
+- **렐름 선택기** – 사이드바의 드롭다운으로 렐름 전환
+- **사용자 관리** – 렐름별 사용자 생성, 수정, 삭제
+- **역할 관리** – 렐름 역할 관리
+- **그룹 관리** – 사용자를 그룹으로 조직화
+- **클라이언트 관리** – OAuth2 클라이언트 조회 및 관리
+
+### RBAC (역할 기반 접근 제어)
+
+DB 기반 리소스 인가 시스템:
+
+- **리소스 정의** – 보호할 리소스 정의 (API 엔드포인트, UI 섹션)
+- **권한 매핑** – 역할을 리소스에 특정 액션(READ, WRITE, MANAGE)과 매핑
+
+## 환경 변수
+
+### 백엔드 (Spring)
+
+| 변수 | 기본값 | 설명 |
+|------|--------|------|
+| `SERVER_PORT` | 8080 | 서버 포트 |
+| `KEYCLOAK_ISSUER_URI` | http://localhost:8081/realms/manuals | JWT 발급자 URI |
+| `KEYCLOAK_SERVER_URL` | http://localhost:8081 | Admin Client용 Keycloak 서버 URL |
+| `KEYCLOAK_ADMIN_REALM` | master | Admin Client 인증용 렐름 |
+| `KEYCLOAK_ADMIN_USERNAME` | admin | 관리자 사용자명 |
+| `KEYCLOAK_ADMIN_PASSWORD` | admin | 관리자 비밀번호 |
+| `APP_DB_JDBC_URL` | jdbc:h2:mem:manuals | 데이터베이스 URL |
+
+### 프론트엔드 (Vite)
+
+| 변수 | 기본값 | 설명 |
+|------|--------|------|
+| `VITE_API_BASE_URL` | /api | 백엔드 API URL |
+| `VITE_KEYCLOAK_URL` | http://localhost:8080/auth | Keycloak URL |
+| `VITE_KEYCLOAK_REALM` | manuals | Keycloak 렐름 |
+| `VITE_KEYCLOAK_CLIENT_ID` | admin-frontend | OAuth2 클라이언트 ID |
+
+## Keycloak 설정
+
+### 렐름 Import
+
+- 파일: `infra/keycloak/manuals-realm-export.json`
+- 포함 내용:
+  - 렐름: `manuals`
+  - 클라이언트: `admin-frontend`, `spring-api`
+  - 역할: `ROLE_SUPER_ADMIN`, `ROLE_ADMIN`, `ROLE_EDITOR`
+  - 초기 사용자: `admin` / `admin` (`ROLE_SUPER_ADMIN` 보유)
+
+### 초기 로그인
+
+Docker 스택 시작 후:
+1. http://localhost:8080 으로 이동
+2. `admin` / `admin` 으로 로그인
+3. Admin Console과 렐름 선택기(Super Admin만) 확인
+
+## 데이터베이스 마이그레이션
+
+Flyway가 데이터베이스 스키마를 관리합니다:
+
+- `V1__create_rbac_tables.sql` – 리소스 정의 및 권한 테이블 생성
+- `V2__seed_initial_permissions.sql` – 샘플 리소스 및 역할 매핑 시드
+
+| 리소스 키 | 설명 | 기본 권한 |
+|-----------|------|-----------|
+| `api:resources` | 리소스 정의 API | Super Admin (MANAGE), Admin (MANAGE), Editor (READ) |
+| `api:role-permissions` | 역할 권한 API | Super Admin (MANAGE), Admin (WRITE) |
+| `ui:permission-management` | Admin UI 접근 | Super Admin (MANAGE), Editor (READ) |
+
+## 프로젝트 구조
+
+```
+├── admin-frontend/          # Vue 3 SPA
+│   ├── src/
+│   │   ├── components/      # 재사용 컴포넌트
+│   │   ├── views/           # 페이지 컴포넌트
+│   │   ├── stores/          # Pinia 스토어
+│   │   ├── services/        # API 서비스
+│   │   └── router/          # Vue Router 설정
+│   └── Dockerfile
+├── backend/                 # Spring Boot API
+│   ├── src/main/java/
+│   │   └── com/manuals/framework/
+│   │       ├── config/      # Spring 설정
+│   │       ├── controller/  # REST 컨트롤러
+│   │       ├── service/     # 비즈니스 로직
+│   │       └── security/    # 보안 설정
+│   └── Dockerfile
+├── infra/
+│   ├── keycloak/           # Keycloak 렐름 export 및 테마
+│   └── nginx/              # Reverse proxy 설정
+├── docs/                   # 아키텍처 문서
+├── docker-compose.yml
+└── .env                    # 환경 변수
+```
+
+## 문서
+
+- `docs/architecture.md` – 시스템 토폴로지, 인증 모델, 데이터 설계
+- `docs/framework-roadmap.md` – 프로덕션 강화를 위한 남은 작업 체크리스트
+
+## 문제 해결
+
+### JWT Decoder 빈 충돌
+
+"required a single bean, but 2 were found" 에러가 발생하면:
+- `issuer-uri`를 사용할 때 `application.yml`에서 `jwk-set-uri` 제거
+- `issuer-uri`가 JWK 엔드포인트를 자동으로 발견합니다
+
+### Keycloak 연결 문제
+
+백엔드가 Keycloak에 연결하지 못하면:
+- Keycloak 실행 확인: `docker compose ps`
+- Keycloak 로그 확인: `docker logs manuals-framework-beta-keycloak-1`
+- `KEYCLOAK_ISSUER_URI`가 렐름 URL과 일치하는지 확인
+
+### keycloak-admin-client 버전 불일치
+
+`UnrecognizedPropertyException` 에러가 발생하면:
+- `build.gradle.kts`의 `keycloak-admin-client` 버전이 Keycloak 서버 버전(26.0.5)과 일치하는지 확인
+
+## 라이선스
+
+MIT

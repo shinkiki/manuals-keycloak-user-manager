@@ -3,13 +3,14 @@
   "configurations": [
     {
       "type": "java",
-      "name": "Spring API :: BootRun",
+      "name": "Spring API :: Local (H2 + Docker Keycloak)",
       "request": "launch",
       "mainClass": "com.manuals.framework.ManualsFrameworkApplication",
       "cwd": "${workspaceFolder}/backend",
-  "vmArgs": "-Dserver.port=8081",
-  "envFile": "${workspaceFolder}/.env.local",
-      "console": "integratedTerminal"
+      "vmArgs": "-Dserver.port=8081",
+      "envFile": "${workspaceFolder}/.env.local",
+      "console": "integratedTerminal",
+      "preLaunchTask": ""
     },
     {
       "type": "node",
@@ -21,7 +22,7 @@
         "run",
         "dev"
       ],
-  "envFile": "${workspaceFolder}/.env.local",
+      "envFile": "${workspaceFolder}/.env.local",
       "console": "integratedTerminal",
       "skipFiles": [
         "<node_internals>/**"
@@ -33,6 +34,16 @@
       "name": "Admin Frontend :: Chrome Debug",
       "url": "http://localhost:5173",
       "webRoot": "${workspaceFolder}/admin-frontend/src"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Full Stack :: Backend + Frontend",
+      "configurations": [
+        "Spring API :: Local (H2 + Docker Keycloak)",
+        "Admin Frontend :: Vite Dev Server"
+      ],
+      "stopAll": true
     }
   ]
 }
