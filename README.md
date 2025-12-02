@@ -1,4 +1,4 @@
-# Manuals Framework Beta
+# Manuals Keycloak User Manager
 
 Reference implementation of a manual governance platform that includes:
 
